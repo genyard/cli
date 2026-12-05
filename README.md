@@ -95,7 +95,7 @@ This README lists no command. `geny` holds the reference of its own CLI version:
 | `geny --help` | The commands, the flags, the variables, and the exit codes |
 | `geny <command> --help` | The commands of one group |
 | `geny schema --help` | How to print the JSON Schema of a document |
-| `geny models --help` | How to show the Models, and the Inputs and the Settings of a Model |
+| `geny models --help` | How to show the Models and their tasks, and the Inputs and the Settings of a Model |
 
 ## Use `geny` from an agent
 
