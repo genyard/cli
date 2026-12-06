@@ -76,6 +76,23 @@ $env:GENYARD_INSTALL_VERSION = '0.1.0'; irm https://genyard.ai/install.ps1 | iex
 
 The list of the CLI versions, with the changes of each one: https://github.com/genyard/cli/releases
 
+## Verify a download
+
+The install script and `geny upgrade` compare the SHA-256 of the download with the file `SHA256SUMS`. This finds a damaged download. But `SHA256SUMS` is in the same GitHub Release as the binaries, so it does not prove where a file comes from.
+
+GitHub signs each GitHub Release of this repo with a release attestation. The attestation holds the tag and the SHA-256 of each of the 11 files that we publish: the 8 binaries, `install.sh`, `install.ps1`, and `SHA256SUMS`. The source code archives that GitHub adds to each GitHub Release are not in the attestation, so they do not verify. The GitHub Releases of this repo are immutable: after a GitHub Release is public, nobody can change its files or move its tag.
+
+To verify a file, you need the GitHub CLI (`gh`) version 2.93.0 or later, signed in with a GitHub account. An older version can send your GitHub token to a different server. `gh --version` shows the version. Download the file, and then verify it with its CLI version:
+
+```sh
+gh release download v0.3.7 -R genyard/cli -p geny-linux-x64.gz
+gh release verify-asset v0.3.7 geny-linux-x64.gz -R genyard/cli
+```
+
+The command prints `Verification succeeded!` and exits with 0, or it exits with 1. The same command verifies `install.sh`, `install.ps1`, and `SHA256SUMS`. Verify the `.gz` or `.exe.gz` file before you unpack it. The installed `geny` is the unpacked file, so the command cannot verify it.
+
+A pass proves that the content of the file is equal to one of the 11 files of the GitHub Release `v<CLI version>` of `genyard/cli`. When the content is equal to none of the 11 files, for example a changed copy from a mirror, a cache, or a different site, the command fails. The command does not compare the file name, so make sure that the file is the binary for your system. A pass does not prove which build made the file, or that the file is safe.
+
 ## Sign in
 
 ```sh
