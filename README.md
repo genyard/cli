@@ -80,7 +80,9 @@ The list of the CLI versions, with the changes of each one: https://github.com/g
 
 The install script and `geny upgrade` compare the SHA-256 of the download with the file `SHA256SUMS`. This finds a damaged download. But `SHA256SUMS` is in the same GitHub Release as the binaries, so it does not prove where a file comes from.
 
-GitHub signs each GitHub Release of this repo with a release attestation. The attestation holds the tag and the SHA-256 of each of the 11 files that we publish: the 8 binaries, `install.sh`, `install.ps1`, and `SHA256SUMS`. The source code archives that GitHub adds to each GitHub Release are not in the attestation, so they do not verify. The GitHub Releases of this repo are immutable: after a GitHub Release is public, nobody can change its files or move its tag.
+`geny upgrade` also checks a signature. Each binary and `SHA256SUMS` has a file `<file>.sig` in the GitHub Release. Our key signs these files, and each `geny` holds the public part of the key. When the signature is not there or not correct, `geny upgrade` does not change your `geny`. The install script does not check the signature.
+
+GitHub signs each GitHub Release of this repo with a release attestation. The attestation holds the tag and the SHA-256 of each file that we publish: the 8 binaries, `install.sh`, `install.ps1`, `SHA256SUMS`, and the signature files. The source code archives that GitHub adds to each GitHub Release are not in the attestation, so they do not verify. The GitHub Releases of this repo are immutable: after a GitHub Release is public, nobody can change its files or move its tag.
 
 To verify a file, you need the GitHub CLI (`gh`) version 2.93.0 or later, signed in with a GitHub account. An older version can send your GitHub token to a different server. `gh --version` shows the version. Download the file, and then verify it with its CLI version:
 
@@ -91,7 +93,7 @@ gh release verify-asset v0.3.7 geny-linux-x64.gz -R genyard/cli
 
 The command prints `Verification succeeded!` and exits with 0, or it exits with 1. The same command verifies `install.sh`, `install.ps1`, and `SHA256SUMS`. Verify the `.gz` or `.exe.gz` file before you unpack it. The installed `geny` is the unpacked file, so the command cannot verify it.
 
-A pass proves that the content of the file is equal to one of the 11 files of the GitHub Release `v<CLI version>` of `genyard/cli`. When the content is equal to none of the 11 files, for example a changed copy from a mirror, a cache, or a different site, the command fails. The command does not compare the file name, so make sure that the file is the binary for your system. A pass does not prove which build made the file, or that the file is safe.
+A pass proves that the content of the file is equal to one of the files of the GitHub Release `v<CLI version>` of `genyard/cli`. When the content is equal to none of these files, for example a changed copy from a mirror, a cache, or a different site, the command fails. The command does not compare the file name, so make sure that the file is the binary for your system. A pass does not prove which build made the file, or that the file is safe.
 
 ## Sign in
 
@@ -134,7 +136,7 @@ geny upgrade
 geny skill install
 ```
 
-`geny upgrade` replaces `geny` with the newest CLI version. It checks the SHA-256 of the download, and it needs no sign-in.
+`geny upgrade` replaces `geny` with the newest CLI version. It checks the signature and the SHA-256 of the download, and it needs no sign-in.
 
 - `geny` does not look for a new CLI version, and it prints no notice about one.
 - Each CLI version is `0.x`. A new CLI version can change a command, a flag, or an output format.
@@ -181,3 +183,7 @@ Send an email to hello@genyard.ai. Give:
 Remove each API key from the text before you send it.
 
 This repo accepts no issues and no pull requests.
+
+## Licence
+
+[MIT](LICENSE)
